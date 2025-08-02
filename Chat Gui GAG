@@ -1,0 +1,355 @@
+-- Made by Fryzer Hub
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+
+local player = Players.LocalPlayer
+
+-- Create ScreenGui (using CoreGui for executor compatibility)
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "JandelCommander"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- Try to parent to CoreGui, fallback to PlayerGui
+local success = pcall(function()
+    screenGui.Parent = CoreGui
+end)
+if not success then
+    screenGui.Parent = player:WaitForChild("PlayerGui")
+end
+
+-- Main Frame
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 350, 0, 220)
+mainFrame.Position = UDim2.new(0.5, -175, 0.5, -110)
+mainFrame.BackgroundColor3 = Color3.fromRGB(88, 24, 143)
+mainFrame.BorderSizePixel = 0
+mainFrame.ClipsDescendants = true
+mainFrame.Active = true
+mainFrame.Draggable = false
+mainFrame.Parent = screenGui
+
+-- Main Frame Corner
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 12)
+mainCorner.Parent = mainFrame
+
+-- Main Frame Gradient
+local mainGradient = Instance.new("UIGradient")
+mainGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(88, 24, 143)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(68, 18, 113))
+}
+mainGradient.Rotation = 45
+mainGradient.Parent = mainFrame
+
+-- Header Frame (for dragging)
+local headerFrame = Instance.new("Frame")
+headerFrame.Name = "Header"
+headerFrame.Size = UDim2.new(1, 0, 0, 45)
+headerFrame.Position = UDim2.new(0, 0, 0, 0)
+headerFrame.BackgroundColor3 = Color3.fromRGB(98, 34, 153)
+headerFrame.BorderSizePixel = 0
+headerFrame.Active = true
+headerFrame.Parent = mainFrame
+
+-- Header Corner
+local headerCorner = Instance.new("UICorner")
+headerCorner.CornerRadius = UDim.new(0, 12)
+headerCorner.Parent = headerFrame
+
+-- Header Bottom Cover
+local headerCover = Instance.new("Frame")
+headerCover.Size = UDim2.new(1, 0, 0, 12)
+headerCover.Position = UDim2.new(0, 0, 1, -12)
+headerCover.BackgroundColor3 = Color3.fromRGB(98, 34, 153)
+headerCover.BorderSizePixel = 0
+headerCover.Parent = headerFrame
+
+-- Title Label
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "Title"
+titleLabel.Size = UDim2.new(1, -90, 0, 22)
+titleLabel.Position = UDim2.new(0, 12, 0, 3)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "Jandel Commander"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextSize = 16
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = headerFrame
+
+-- Subtitle Label
+local subtitleLabel = Instance.new("TextLabel")
+subtitleLabel.Name = "Subtitle"
+subtitleLabel.Size = UDim2.new(1, -90, 0, 14)
+subtitleLabel.Position = UDim2.new(0, 12, 0, 25)
+subtitleLabel.BackgroundTransparency = 1
+subtitleLabel.Text = "Fryzer Hub"
+subtitleLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+subtitleLabel.TextSize = 12
+subtitleLabel.Font = Enum.Font.Gotham
+subtitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+subtitleLabel.Parent = headerFrame
+
+-- Close Button
+local closeButton = Instance.new("TextButton")
+closeButton.Name = "CloseButton"
+closeButton.Size = UDim2.new(0, 28, 0, 28)
+closeButton.Position = UDim2.new(1, -35, 0, 8)
+closeButton.BackgroundColor3 = Color3.fromRGB(231, 76, 60)
+closeButton.BorderSizePixel = 0
+closeButton.Text = "X"
+closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.TextSize = 14
+closeButton.Font = Enum.Font.GothamBold
+closeButton.Parent = headerFrame
+
+-- Close Button Corner
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 6)
+closeCorner.Parent = closeButton
+
+-- Minimize Button
+local minimizeButton = Instance.new("TextButton")
+minimizeButton.Name = "MinimizeButton"
+minimizeButton.Size = UDim2.new(0, 28, 0, 28)
+minimizeButton.Position = UDim2.new(1, -68, 0, 8)
+minimizeButton.BackgroundColor3 = Color3.fromRGB(241, 196, 15)
+minimizeButton.BorderSizePixel = 0
+minimizeButton.Text = "−"
+minimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+minimizeButton.TextSize = 16
+minimizeButton.Font = Enum.Font.GothamBold
+minimizeButton.Parent = headerFrame
+
+-- Minimize Button Corner
+local minimizeCorner = Instance.new("UICorner")
+minimizeCorner.CornerRadius = UDim.new(0, 6)
+minimizeCorner.Parent = minimizeButton
+
+-- Content Frame
+local contentFrame = Instance.new("Frame")
+contentFrame.Name = "Content"
+contentFrame.Size = UDim2.new(1, -24, 1, -70)
+contentFrame.Position = UDim2.new(0, 12, 0, 55)
+contentFrame.BackgroundTransparency = 1
+contentFrame.Parent = mainFrame
+
+-- Script TextBox
+local scriptBox = Instance.new("TextBox")
+scriptBox.Name = "ChatBox"
+scriptBox.Size = UDim2.new(1, 0, 0, 40)
+scriptBox.Position = UDim2.new(0, 0, 0, 15)
+scriptBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+scriptBox.BorderSizePixel = 0
+scriptBox.Text = ""
+scriptBox.PlaceholderText = "Type your message"
+scriptBox.PlaceholderColor3 = Color3.fromRGB(150, 150, 150)
+scriptBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+scriptBox.TextSize = 14
+scriptBox.Font = Enum.Font.Code
+scriptBox.TextXAlignment = Enum.TextXAlignment.Left
+scriptBox.TextYAlignment = Enum.TextYAlignment.Top
+scriptBox.ClearTextOnFocus = false
+scriptBox.MultiLine = true
+scriptBox.TextWrapped = true
+scriptBox.Parent = contentFrame
+
+-- Script Box Corner
+local scriptCorner = Instance.new("UICorner")
+scriptCorner.CornerRadius = UDim.new(0, 8)
+scriptCorner.Parent = scriptBox
+
+-- Script Box Stroke
+local scriptStroke = Instance.new("UIStroke")
+scriptStroke.Color = Color3.fromRGB(138, 43, 226)
+scriptStroke.Thickness = 2
+scriptStroke.Parent = scriptBox
+
+-- Script Box Padding
+local scriptPadding = Instance.new("UIPadding")
+scriptPadding.PaddingLeft = UDim.new(0, 8)
+scriptPadding.PaddingRight = UDim.new(0, 8)
+scriptPadding.PaddingTop = UDim.new(0, 8)
+scriptPadding.PaddingBottom = UDim.new(0, 8)
+scriptPadding.Parent = scriptBox
+
+-- Execute Button
+local executeButton = Instance.new("TextButton")
+executeButton.Name = "Submit Chat"
+executeButton.Size = UDim2.new(0.48, 0, 0, 35)
+executeButton.Position = UDim2.new(0, 0, 0, 70)
+executeButton.BackgroundColor3 = Color3.fromRGB(138, 43, 226)
+executeButton.BorderSizePixel = 0
+executeButton.Text = "Submit Chat"
+executeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+executeButton.TextSize = 14
+executeButton.Font = Enum.Font.GothamBold
+executeButton.Parent = contentFrame
+
+-- Execute Button Corner
+local executeCorner = Instance.new("UICorner")
+executeCorner.CornerRadius = UDim.new(0, 8)
+executeCorner.Parent = executeButton
+
+-- Clear Button
+local clearButton = Instance.new("TextButton")
+clearButton.Name = "ClearButton"
+clearButton.Size = UDim2.new(0.48, 0, 0, 35)
+clearButton.Position = UDim2.new(0.52, 0, 0, 70)
+clearButton.BackgroundColor3 = Color3.fromRGB(231, 76, 60)
+clearButton.BorderSizePixel = 0
+clearButton.Text = "CLEAR"
+clearButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+clearButton.TextSize = 14
+clearButton.Font = Enum.Font.GothamBold
+clearButton.Parent = contentFrame
+
+-- Clear Button Corner
+local clearCorner = Instance.new("UICorner")
+clearCorner.CornerRadius = UDim.new(0, 8)
+clearCorner.Parent = clearButton
+
+-- Manual Dragging System (more reliable for executors)
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+local function updateDrag(input)
+    local delta = input.Position - dragStart
+    mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+headerFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        if dragging then
+            updateDrag(input)
+        end
+    end
+end)
+
+-- Minimize functionality
+local isMinimized = false
+minimizeButton.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    
+    if isMinimized then
+        mainFrame:TweenSize(UDim2.new(0, 350, 0, 45), "Out", "Quart", 0.3, true)
+        contentFrame.Visible = false
+        minimizeButton.Text = "+"
+    else
+        mainFrame:TweenSize(UDim2.new(0, 350, 0, 220), "Out", "Quart", 0.3, true)
+        contentFrame.Visible = true
+        minimizeButton.Text = "−"
+    end
+end)
+
+-- Close functionality
+closeButton.MouseButton1Click:Connect(function()
+    mainFrame:TweenSizeAndPosition(
+        UDim2.new(0, 0, 0, 0),
+        UDim2.new(0.5, 0, 0.5, 0),
+        "In", "Back", 0.3, true,
+        function()
+            screenGui:Destroy()
+        end
+    )
+end)
+
+-- Execute button functionality
+executeButton.MouseButton1Click:Connect(function()
+    local userText = scriptBox.Text
+    if userText ~= "" then
+        local success, error = pcall(function()
+            local ReplicatedStorage = game:GetService("ReplicatedStorage")
+            
+            -- Wait for the Notification module
+            local NotificationModule = ReplicatedStorage:FindFirstChild("Modules") and ReplicatedStorage.Modules:FindFirstChild("Notification")
+            if NotificationModule then
+                local Notification = require(NotificationModule)
+                Notification:CreateNotification(userText)
+            else
+                warn("Notification module not found in ReplicatedStorage.Modules")
+            end
+        end)
+        
+        if success then
+            -- Visual feedback for success
+            executeButton.BackgroundColor3 = Color3.fromRGB(46, 204, 113)
+            wait(0.2)
+            executeButton.BackgroundColor3 = Color3.fromRGB(138, 43, 226)
+            -- Clear the textbox after successful execution
+            scriptBox.Text = ""
+        else
+            -- Visual feedback for error
+            executeButton.BackgroundColor3 = Color3.fromRGB(231, 76, 60)
+            wait(0.2)
+            executeButton.BackgroundColor3 = Color3.fromRGB(138, 43, 226)
+            warn("Notification Error: " .. tostring(error))
+        end
+    end
+end)
+
+-- Clear button functionality
+clearButton.MouseButton1Click:Connect(function()
+    scriptBox.Text = ""
+end)
+
+-- Script box focus effects
+scriptBox.Focused:Connect(function()
+    scriptStroke.Color = Color3.fromRGB(168, 73, 256)
+    scriptStroke.Thickness = 3
+end)
+
+scriptBox.FocusLost:Connect(function()
+    scriptStroke.Color = Color3.fromRGB(138, 43, 226)
+    scriptStroke.Thickness = 2
+end)
+
+-- Button hover effects
+executeButton.MouseEnter:Connect(function()
+    executeButton.BackgroundColor3 = Color3.fromRGB(158, 63, 246)
+end)
+
+executeButton.MouseLeave:Connect(function()
+    executeButton.BackgroundColor3 = Color3.fromRGB(138, 43, 226)
+end)
+
+clearButton.MouseEnter:Connect(function()
+    clearButton.BackgroundColor3 = Color3.fromRGB(251, 96, 80)
+end)
+
+clearButton.MouseLeave:Connect(function()
+    clearButton.BackgroundColor3 = Color3.fromRGB(231, 76, 60)
+end)
+
+-- Smooth entrance animation
+mainFrame.Size = UDim2.new(0, 0, 0, 0)
+mainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+
+mainFrame:TweenSizeAndPosition(
+    UDim2.new(0, 350, 0, 220),
+    UDim2.new(0.5, -175, 0.5, -110),
+    "Out", "Back", 0.5, true
+)
+
+print("Jandel Commander loaded! Made by Fryzer Hub")
